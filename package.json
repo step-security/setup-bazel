@@ -1,7 +1,7 @@
 {
   "name": "@step-security/setup-bazel",
   "private": true,
-  "version": "0.19.1",
+  "version": "0.19.2",
   "description": "Install and configure Bazel for GitHub Actions",
   "main": "index.js",
   "type": "module",
