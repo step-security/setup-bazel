@@ -8,6 +8,7 @@ import * as glob from '@actions/glob'
 import * as tc from '@actions/tool-cache'
 import config from './config.js'
 import axios from 'axios'
+import { sanitizeCacheKey } from './util.js'
 
 async function validateSubscription() {
   let repoPrivate;
@@ -44,7 +45,6 @@ async function validateSubscription() {
     core.info('Timeout or API not reachable. Continuing to next step.');
   }
 }
-import { sanitizeCacheKey } from './util.js'
 
 async function run() {
   try {

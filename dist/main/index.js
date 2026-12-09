@@ -124863,6 +124863,7 @@ function sanitizeCacheKey(key) {
 
 
 
+
 async function validateSubscription() {
   let repoPrivate;
   const eventPath = process.env.GITHUB_EVENT_PATH;
@@ -124898,7 +124899,6 @@ async function validateSubscription() {
     info('Timeout or API not reachable. Continuing to next step.');
   }
 }
-
 
 async function run() {
   try {
