@@ -8,6 +8,7 @@ import * as glob from '@actions/glob'
 import * as tc from '@actions/tool-cache'
 import config from './config.js'
 import axios from 'axios'
+import { sanitizeCacheKey } from './util.js'
 
 async function validateSubscription() {
   let repoPrivate;
@@ -223,7 +224,7 @@ async function restoreCache(cacheConfig) {
   try {
     const hash = await glob.hashFiles(cacheConfig.files.join('\n'))
     const paths = cacheConfig.paths
-    const restoreKey = `${config.baseCacheKey}-${name}-`
+    const restoreKey = sanitizeCacheKey(`${config.baseCacheKey}-${name}-`)
     const key = `${restoreKey}${hash}`
 
     core.debug(`Attempting to restore ${name} cache from ${key}`)

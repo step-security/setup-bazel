@@ -124793,7 +124793,66 @@ axios.default = axios;
 // this module should only have a default export
 /* harmony default export */ const lib_axios = (axios);
 
+;// CONCATENATED MODULE: ./util.js
+// https://www.npmjs.com/package/get-folder-size
+// Adapted for CommonJS and synchronous Filesystem calls.
+
+
+
+
+async function getFolderSize (rootItemPath, options = {}) {
+  const fileSizes = new Map()
+
+  await processItem(rootItemPath)
+
+  async function processItem (itemPath) {
+    if (options.ignore?.test(itemPath)) return
+
+    const stats = lstatSync(itemPath, { bigint: true })
+    if (typeof stats !== 'object') return
+
+    fileSizes.set(stats.ino, stats.size)
+
+    if (stats.isDirectory()) {
+      const directoryItems = fs.readdirSync(itemPath)
+      if (typeof directoryItems !== 'object') return
+      await Promise.all(
+        directoryItems.map(directoryItem =>
+          processItem(path.join(itemPath, directoryItem))
+        )
+      )
+    }
+  }
+
+  let folderSize = Array.from(fileSizes.values()).reduce((total, fileSize) => total + fileSize, 0n)
+
+  if (!options.bigint) {
+    if (folderSize > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new RangeError('The folder size is too large to return as a Number. You can instruct this package to return a BigInt instead.')
+    }
+    folderSize = Number(folderSize)
+  }
+
+  return folderSize
+}
+
+function lstatSync(path, opts) {
+  try {
+    return fs.lstatSync(path, opts)
+  } catch (error) {
+    return
+  }
+}
+
+// https://github.com/actions/toolkit/blob/main/packages/cache/src/cache.ts#L104
+function sanitizeCacheKey(key) {
+  return key.replaceAll(',', '_').slice(0, 512)
+}
+
+
+
 ;// CONCATENATED MODULE: ./index.js
+
 
 
 
@@ -125019,7 +125078,7 @@ async function index_restoreCache(cacheConfig) {
   try {
     const hash = await lib_glob_hashFiles(cacheConfig.files.join('\n'))
     const paths = cacheConfig.paths
-    const restoreKey = `${config.baseCacheKey}-${name}-`
+    const restoreKey = sanitizeCacheKey(`${config.baseCacheKey}-${name}-`)
     const key = `${restoreKey}${hash}`
 
     core_debug(`Attempting to restore ${name} cache from ${key}`)
