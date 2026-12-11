@@ -1,0 +1,7 @@
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "minimatch is bundled via @actions/glob for internal file pattern matching. Both CVEs are ReDoS issues that require attacker-controlled glob patterns; in this action all patterns are hardcoded or supplied by the workflow author (trusted). No upgrade path available until @actions/glob ships a release with minimatch >=11.0.8."
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "minimatch is bundled via @actions/glob for internal file pattern matching. Both CVEs are ReDoS issues that require attacker-controlled glob patterns; in this action all patterns are hardcoded or supplied by the workflow author (trusted). No upgrade path available until @actions/glob ships a release with minimatch >=11.0.1."
